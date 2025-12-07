@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Calendar | Улучшенный календарь</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-calendar-alt"></i>
+                <h1>Enhanced Calendar</h1>
+            </div>
+            <div class="date-navigation">
+                <button id="today-btn" class="btn today-btn">Сегодня</button>
+                <div class="nav-buttons">
+                    <button id="prev-btn" class="nav-btn"><i class="fas fa-chevron-left"></i></button>
+                    <h2 id="current-date">Июль 2023</h2>
+                    <button id="next-btn" class="nav-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="view-controls">
+                <button id="day-view" class="view-btn active">День</button>
+                <button id="week-view" class="view-btn">Неделя</button>
+                <button id="month-view" class="view-btn">Месяц</button>
+                <button id="year-view" class="view-btn">Год</button>
+            </div>
+            <div class="header-actions">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Поиск событий...">
+                </div>
+                <button id="add-event-btn" class="btn primary-btn">
+                    <i class="fas fa-plus"></i> Создать
+                </button>
+                <button id="settings-btn" class="icon-btn">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Категории</h3>
+                    <div class="categories">
+                        <div class="category-item" data-color="blue">
+                            <span class="color-indicator" style="background-color: #4285f4;"></span>
+                            <span>Работа</span>
+                            <span class="event-count">3</span>
+                        </div>
+                        <div class="category-item" data-color="red">
+                            <span class="color-indicator" style="background-color: #ea4335;"></span>
+                            <span>Личное</span>
+                            <span class="event-count">2</span>
+                        </div>
+                        <div class="category-item" data-color="green">
+                            <span class="color-indicator" style="background-color: #34a853;"></span>
+                            <span>Здоровье</span>
+                            <span class="event-count">1</span>
+                        </div>
+                        <div class="category-item" data-color="yellow">
+                            <span class="color-indicator" style="background-color: #fbbc04;"></span>
+                            <span>Спорт</span>
+                            <span class="event-count">0</span>
+                        </div>
+                        <div class="category-item" data-color="purple">
+                            <span class="color-indicator" style="background-color: #a142f4;"></span>
+                            <span>Обучение</span>
+                            <span class="event-count">1</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Мини-календарь</h3>
+                    <div id="mini-calendar"></div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Ближайшие события</h3>
+                    <div id="upcoming-events">
+                        <!-- Ближайшие события будут загружены через JS -->
+                        <div class="empty-state">Нет предстоящих событий</div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="calendar-container">
+                <div class="calendar-header">
+                    <div class="time-column">
+                        <div class="time-label">Время</div>
+                    </div>
+                    <div class="days-header">
+                        <!-- Заголовки дней будут добавлены через JS -->
+                    </div>
+                </div>
+                
+                <div class="calendar-body">
+                    <div class="time-column">
+                        <!-- Временные метки будут добавлены через JS -->
+                    </div>
+                    <div class="days-container" id="days-container">
+                        <!-- Дни календаря будут добавлены через JS -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания события -->
+    <div id="event-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Новое событие</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="event-form">
+                    <div class="form-group">
+                        <label for="event-title">Название</label>
+                        <input type="text" id="event-title" required placeholder="Введите название события">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-description">Описание</label>
+                        <textarea id="event-description" rows="3" placeholder="Добавьте описание события"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="event-start-date">Начало</label>
+                            <input type="datetime-local" id="event-start-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="event-end-date">Конец</label>
+                            <input type="datetime-local" id="event-end-date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-color">Цвет категории</label>
+                        <div class="color-selector">
+                            <div class="color-option" data-color="#4285f4" style="background-color: #4285f4;"></div>
+                            <div class="color-option" data-color="#ea4335" style="background-color: #ea4335;"></div>
+                            <div class="color-option" data-color="#34a853" style="background-color: #34a853;"></div>
+                            <div class="color-option" data-color="#fbbc04" style="background-color: #fbbc04;"></div>
+                            <div class="color-option" data-color="#a142f4" style="background-color: #a142f4;"></div>
+                            <div class="color-option" data-color="#ff6d01" style="background-color: #ff6d01;"></div>
+                        </div>
+                        <input type="hidden" id="event-color" value="#4285f4">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="event-all-day"> Целый день
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-location">Место</label>
+                        <input type="text" id="event-location" placeholder="Укажите место проведения">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-notifications">Уведомления</label>
+                        <select id="event-notifications">
+                            <option value="none">Без уведомлений</option>
+                            <option value="5">За 5 минут</option>
+                            <option value="10">За 10 минут</option>
+                            <option value="30">За 30 минут</option>
+                            <option value="60">За 1 час</option>
+                            <option value="1440">За 1 день</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-event-btn" class="btn secondary-btn">Отмена</button>
+                <button id="save-event-btn" class="btn primary-btn">Сохранить</button>
+                <button id="delete-event-btn" class="btn danger-btn" style="display: none;">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно настроек -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Настройки календаря</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h4>Внешний вид</h4>
+                    <div class="form-group">
+                        <label for="theme-select">Тема</label>
+                        <select id="theme-select">
+                            <option value="light">Светлая</option>
+                            <option value="dark">Темная</option>
+                            <option value="auto">Авто</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="start-week-day">Первый день недели</label>
+                        <select id="start-week-day">
+                            <option value="0">Воскресенье</option>
+                            <option value="1" selected>Понедельник</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="time-format">Формат времени</label>
+                        <select id="time-format">
+                            <option value="24">24-часовой</option>
+                            <option value="12">12-часовой</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h4>Уведомления</h4>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="enable-notifications" checked> Включить уведомления
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="default-notification">Уведомление по умолчанию</label>
+                        <select id="default-notification">
+                            <option value="10">За 10 минут</option>
+                            <option value="30" selected>За 30 минут</option>
+                            <option value="60">За 1 час</option>
+                            <option value="1440">За 1 день</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h4>Экспорт данных</h4>
+                    <button id="export-data-btn" class="btn secondary-btn">Экспортировать календарь</button>
+                    <button id="import-data-btn" class="btn secondary-btn">Импортировать календарь</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-settings-btn" class="btn primary-btn">Сохранить настройки</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notification-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="script.js"></script>
+</body>
+</html>
